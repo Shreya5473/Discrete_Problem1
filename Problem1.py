@@ -1,8 +1,8 @@
 from collections import deque, defaultdict
 
+# Detect cycle-
 def has_cycle(graph):
     indegree = {node: 0 for node in graph}
-
     for node in graph:
         for neigh in graph[node]:
             indegree[neigh] += 1
@@ -13,7 +13,6 @@ def has_cycle(graph):
     while queue:
         node = queue.popleft()
         visited_count += 1
-
         for neigh in graph[node]:
             indegree[neigh] -= 1
             if indegree[neigh] == 0:
@@ -21,8 +20,7 @@ def has_cycle(graph):
 
     return visited_count != len(graph)
 
-
-# Build BFS Spanning Tree
+# Build BFS spanning tree
 def build_spanning_tree(graph, start):
     visited = set([start])
     queue = deque([start])
@@ -37,7 +35,6 @@ def build_spanning_tree(graph, start):
                 spanning[node].append(neigh)
 
     return spanning
-
 
 # Print tree structure
 def print_tree(tree, node, prefix="", is_last=True, visited=None, is_root=True):
@@ -55,43 +52,53 @@ def print_tree(tree, node, prefix="", is_last=True, visited=None, is_root=True):
         print(prefix + connector + node)
 
     new_prefix = prefix + ("    " if is_last else "│   ")
-
     children = tree.get(node, [])
+
     for i, child in enumerate(children):
         last_child = (i == len(children) - 1)
         print_tree(tree, child, new_prefix, last_child, visited, is_root=False)
 
-
-# Analyze a given graph
+# Main analysis-
 def analyze_graph(graph, graph_name="Graph"):
     print("\n===================================================")
-    print(f"{graph_name}")
+    print(graph_name)
     print("===================================================")
 
-    root = list(graph.keys())[0]
-    cycle_exists = has_cycle(graph)
+    # Print input 
+    print("\nInput Description:")
+    for node, neigh in graph.items():
+        if len(neigh) == 0:
+            print(f"• {node} → (no outgoing edges)")
+        else:
+            targets = ", ".join(neigh)
+            print(f"• {node} → {targets}")
 
-    # Case 1: no cycle and not the special multiple-path graph
+    # Determine cycle
+    cycle_exists = has_cycle(graph)
+    root = list(graph.keys())[0]
+
+    if cycle_exists:
+        print("\nSummary: This graph contains a cycle.")
+    else:
+        print("\nSummary: This graph has no cycle.")
+
+    # Case 1: No cycle → Print original tree
     if not cycle_exists and graph_name != "GRAPH 3 (MULTIPLE PATHS → SPANNING TREE)":
-        print("\nNo cycle → Original Tree Printed:\n")
+        print("\nTree Structure:\n")
         print_tree(graph, root)
 
-    # Case 2: cycle exists → BFS spanning tree
+    # Case 2: Cycle → Print spanning tree
     elif cycle_exists:
-        print("\nCycle found → Spanning Tree using BFS Printed:\n")
+        print("\nCycle found → BFS Spanning Tree:\n")
         spanning = build_spanning_tree(graph, root)
         print_tree(spanning, root)
 
-    # Case 3: no cycle but multiple parents
+    # Case 3: No cycle but multiple parents
     else:
-        print("\nNo cycle but node has multiple incoming paths →")
-        print("Structure printed with duplicate-prevention (each node appears only once):\n")
+        print("\nMultiple incoming paths → Structure Printed Once Per Node:\n")
         print_tree(graph, root)
 
-
-
 # SAMPLE GRAPHS
-
 graph1 = {
     'A': ['B', 'C'],
     'B': ['D'],
@@ -107,11 +114,10 @@ graph2 = {
 graph3 = {
     'A': ['B', 'C'],
     'B': ['D', 'E'],
-    'C': ['E'],  # E will appear twice from two parents
+    'C': ['E'],  # E has two parents
     'D': [],
     'E': []
 }
-
 analyze_graph(graph1, "GRAPH 1 (NO CYCLE)")
 analyze_graph(graph2, "GRAPH 2 (CYCLE → BFS SPANNING TREE)")
 analyze_graph(graph3, "GRAPH 3 (MULTIPLE PATHS → SPANNING TREE)")
